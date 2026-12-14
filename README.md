@@ -42,6 +42,7 @@ The versioning of this extension will follow the pattern `[faces.version].[omnif
 | ![3.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=3.&color=cyan) | Quarkus 2 (EE8), OmniFaces 3 |
 | ![4.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=4.&color=cyan) | Quarkus 3 (EE10), OmniFaces 4 |
 | ![5.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=5.&color=cyan) | Quarkus 3 (EE11), OmniFaces 5 |
+| ![6.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=6.&color=cyan) | Quarkus 4 (EE12), OmniFaces 5 |
 
 > [!NOTE]
 > `main` now targets Quarkus 4 and requires JDK 21. If you are still on Quarkus 3, stay on 5.5.8 or newer 5.5.x releases, which are maintained from the `5.x` branch.
