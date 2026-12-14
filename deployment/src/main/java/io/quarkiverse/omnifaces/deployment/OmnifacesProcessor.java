@@ -2,6 +2,8 @@ package io.quarkiverse.omnifaces.deployment;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,11 +59,12 @@ import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
 import io.quarkus.arc.processor.AnnotationsTransformer;
 import io.quarkus.arc.processor.InjectionPointInfo;
+import io.quarkus.arc.runtime.BeanContainer;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.IsDevelopment;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.AdditionalApplicationArchiveMarkerBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
@@ -165,29 +168,51 @@ class OmnifacesProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
-    void buildAnnotationProviderIntegration(OmniFacesRecorder recorder, CombinedIndexBuildItem combinedIndex) {
+    void buildAnnotationProviderIntegration(ServiceRegistrar reg, CombinedIndexBuildItem combinedIndex) {
+        Map<String, List<String>> classNamesByAnnotation = new LinkedHashMap<>();
         for (String clazz : BEAN_DEFINING_ANNOTATION_CLASSES) {
             combinedIndex.getIndex()
                     .getAnnotations(DotName.createSimple(clazz))
                     .forEach(annotation -> {
                         if (annotation.target().kind() == AnnotationTarget.Kind.CLASS) {
-                            recorder.registerAnnotatedClass(annotation.name().toString(),
-                                    annotation.target().asClass().name().toString());
+                            classNamesByAnnotation.computeIfAbsent(annotation.name().toString(), $ -> new ArrayList<>())
+                                    .add(annotation.target().asClass().name().toString());
                         }
                     });
         }
+        if (classNamesByAnnotation.isEmpty()) {
+            return;
+        }
+        Map<String, List<String>> captured = new LinkedHashMap<>();
+        classNamesByAnnotation.forEach((annotation, classNames) -> captured.put(annotation, List.copyOf(classNames)));
+        Map<String, List<String>> annotatedClasses = Map.copyOf(captured);
+        reg.forService("io.quarkiverse.omnifaces.annotated-classes")
+                .atPhase(Phase.STATIC_INIT)
+                .before(BeanContainer.class)
+                .onStart(ctx -> OmniFacesStartup.registerAnnotatedClasses(annotatedClasses));
     }
 
+    /**
+     * Activates the OmniFaces push endpoints used by {@link Push} injection points. OmniFaces registers the endpoints
+     * while the servlet container deploys, which needs the bean container, so activation must run before it.
+     */
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
-    void activatePush(OmniFacesRecorder recorder, CombinedIndexBuildItem combinedIndex) {
+    void activatePush(ServiceRegistrar reg, CombinedIndexBuildItem combinedIndex) {
+        Set<String> collected = new LinkedHashSet<>();
         combinedIndex.getIndex()
                 .getAnnotations(DotName.createSimple(Push.class.getName()))
                 .forEach(annotation -> {
                     AnnotationValue type = annotation.value("type");
-                    recorder.activatePush(type == null ? Push.Type.SOCKET.name() : type.asEnum());
+                    collected.add(type == null ? Push.Type.SOCKET.name() : type.asEnum());
                 });
+        if (collected.isEmpty()) {
+            return;
+        }
+        Set<String> types = Set.copyOf(collected);
+        reg.forService("io.quarkiverse.omnifaces.push-activation")
+                .atPhase(Phase.STATIC_INIT)
+                .before(BeanContainer.class)
+                .onStart(ctx -> OmniFacesStartup.activatePush(types));
     }
 
     @BuildStep
@@ -222,9 +247,8 @@ class OmnifacesProcessor {
                 .build());
     }
 
-    @Record(ExecutionTime.STATIC_INIT)
     @BuildStep
-    void registerUnremovableBeans(OmniFacesRecorder recorder, BuildProducer<UnremovableBeanBuildItem> unremovableBeans) {
+    void registerUnremovableBeans(BuildProducer<UnremovableBeanBuildItem> unremovableBeans) {
         // makes WebManifest beans unremovable, users still have to make them beans
         // https://github.com/quarkiverse/quarkus-omnifaces/issues/72
         unremovableBeans.produce(UnremovableBeanBuildItem.beanTypes(WebAppManifest.class));
