@@ -23,12 +23,10 @@
         <tag>HEAD</tag>
     </scm>
     <properties>
-        <maven.compiler.release>17</maven.compiler.release>
         <jakarta-security.version>4.0.0</jakarta-security.version>
-        <quarkus.version>3.40.1.2</quarkus.version>
+        <quarkus.version>4.0.2</quarkus.version>
         <myfaces.version>4.1.4</myfaces.version>
         <omnifaces.version>5.5.8</omnifaces.version>
-		<compiler-plugin.version>3.16.0</compiler-plugin.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -80,15 +78,6 @@
                     <groupId>io.quarkus</groupId>
                     <artifactId>quarkus-maven-plugin</artifactId>
                     <version>${quarkus.version}</version>
-                </plugin>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-compiler-plugin</artifactId>
-                    <configuration>
-                        <compilerArgs>
-                            <arg>-parameters</arg>
-                        </compilerArgs>
-                    </configuration>
                 </plugin>
             </plugins>
         </pluginManagement>
