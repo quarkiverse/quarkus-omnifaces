@@ -1,5 +1,7 @@
 package io.quarkus.omnifaces.runtime.graal;
 
+import java.util.function.BooleanSupplier;
+
 import jakarta.el.ELResolver;
 import jakarta.faces.context.FacesContext;
 
@@ -17,13 +19,38 @@ import com.oracle.svm.core.annotate.TargetClass;
  * On Quarkus, MyFaces uses {@code QuarkusELResolverBuilder}, which already overrides this method to return a
  * {@link QuarkusCdiELResolver}. The substitution returns the same, so behavior does not change.
  * <p>
+ * quarkus-primefaces registers the same substitution, and GraalVM aborts the build when two substitutions target one
+ * method, so this one only applies when the quarkus-primefaces one is not on the classpath (see
+ * {@link QuarkusPrimeFacesSubstitutionAbsent}).
+ * <p>
  * Remove it once MyFaces no longer references {@code BeanManager.getELResolver()}.
  */
-@TargetClass(DefaultELResolverBuilder.class)
+@TargetClass(value = DefaultELResolverBuilder.class, onlyWith = SubstituteDefaultELResolverBuilder.QuarkusPrimeFacesSubstitutionAbsent.class)
 public final class SubstituteDefaultELResolverBuilder {
 
     @Substitute
     protected ELResolver getCDIELResolver(FacesContext facesContext) {
         return new QuarkusCdiELResolver();
+    }
+
+    /**
+     * True unless quarkus-primefaces' identical substitution is on the classpath. Checks for that class rather than for
+     * PrimeFaces itself: PrimeFaces used without the quarkus-primefaces extension brings no substitution, and this one
+     * is then still needed. quarkus-primefaces must not guard its copy against this one, or neither would apply.
+     */
+    static final class QuarkusPrimeFacesSubstitutionAbsent implements BooleanSupplier {
+
+        static final String QUARKUS_PRIMEFACES_SUBSTITUTION = "io.quarkus.primefaces.runtime.graal.SubstituteDefaultELResolverBuilder";
+
+        @Override
+        public boolean getAsBoolean() {
+            try {
+                Class.forName(QUARKUS_PRIMEFACES_SUBSTITUTION, false,
+                        QuarkusPrimeFacesSubstitutionAbsent.class.getClassLoader());
+                return false;
+            } catch (ClassNotFoundException e) {
+                return true;
+            }
+        }
     }
 }
