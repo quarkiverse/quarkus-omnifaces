@@ -26,7 +26,7 @@
         <jakarta-security.version>4.0.0</jakarta-security.version>
         <quarkus.version>4.0.2</quarkus.version>
         <myfaces.version>4.1.4</myfaces.version>
-        <omnifaces.version>5.5.8</omnifaces.version>
+        <omnifaces.version>5.5.9</omnifaces.version>
     </properties>
     <dependencyManagement>
         <dependencies>
