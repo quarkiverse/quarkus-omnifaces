@@ -307,13 +307,13 @@ class OmnifacesProcessor {
 
                 if (ctx.isClass()) {
                     final ClassInfo clazz = ctx.getTarget().asClass();
-                    final Map<DotName, List<AnnotationInstance>> annotations = clazz.annotationsMap();
-                    if (annotations.containsKey(OMNIFACES_STARTUP)) {
+                    final boolean startup = clazz.declaredAnnotation(OMNIFACES_STARTUP) != null;
+                    if (startup) {
                         LOGGER.debugf("OmniFaces found @%s annotations on a class %s - adding @ApplicationScoped",
                                 OMNIFACES_STARTUP, ctx.getTarget());
                         ctx.transform().add(ApplicationScoped.class).done();
                     }
-                    if (annotations.containsKey(OMNIFACES_EAGER) || annotations.containsKey(OMNIFACES_STARTUP)) {
+                    if (startup || isApplicationEager(clazz.declaredAnnotation(OMNIFACES_EAGER))) {
                         LOGGER.debugf("OmniFaces found @Eager annotations on a class %s - adding @io.quarkus.runtime.Startup",
                                 ctx.getTarget());
                         ctx.transform().add(io.quarkus.runtime.Startup.class).done();
@@ -321,6 +321,21 @@ class OmnifacesProcessor {
                 }
             }
         });
+    }
+
+    /**
+     * An OmniFaces {@code @Eager} without {@code requestURI} or {@code viewId} means "create at application start".
+     * With either set, OmniFaces creates the bean itself when the matching request or view arrives, so it must not
+     * be started at boot (a request or view scoped bean has no active context then).
+     */
+    static boolean isApplicationEager(AnnotationInstance eager) {
+        if (eager == null) {
+            return false;
+        }
+        AnnotationValue requestURI = eager.value("requestURI");
+        AnnotationValue viewId = eager.value("viewId");
+        return (requestURI == null || requestURI.asString().isEmpty())
+                && (viewId == null || viewId.asString().isEmpty());
     }
 
     /**
