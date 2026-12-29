@@ -54,6 +54,7 @@ import io.quarkus.arc.deployment.BeanDiscoveryFinishedBuildItem;
 import io.quarkus.arc.deployment.ContextRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.ContextRegistrationPhaseBuildItem.ContextConfiguratorBuildItem;
 import io.quarkus.arc.deployment.CustomScopeBuildItem;
+import io.quarkus.arc.deployment.ExcludedTypeBuildItem;
 import io.quarkus.arc.deployment.KnownCompatibleBeanArchiveBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
@@ -165,6 +166,16 @@ class OmnifacesProcessor {
         // GitHub #62: bean discovery mode in beans.xml
         knownCompatibleProducer.produce(KnownCompatibleBeanArchiveBuildItem.builder("org.omnifaces", "omnifaces")
                 .addReason(KnownCompatibleBeanArchiveBuildItem.Reason.BEANS_XML_ALL).build());
+    }
+
+    /**
+     * Faces 5 made {@link jakarta.faces.event.NamedEvent} a CDI stereotype, so ArC would discover the OmniFaces component
+     * system events as beans and fail to resolve their {@code UIComponent} constructor parameter. Faces instantiates
+     * events itself, never through CDI.
+     */
+    @BuildStep
+    ExcludedTypeBuildItem excludeEventsFromBeanDiscovery() {
+        return new ExcludedTypeBuildItem("org.omnifaces.event.**");
     }
 
     @BuildStep
