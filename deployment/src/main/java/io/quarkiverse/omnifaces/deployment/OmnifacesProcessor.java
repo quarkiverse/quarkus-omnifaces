@@ -7,6 +7,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.GZIPOutputStream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.Dependent;
@@ -240,6 +242,14 @@ class OmnifacesProcessor {
 
         reflectiveClass.produce(
                 ReflectiveClassBuildItem.builder(classNames.toArray(new String[0])).methods(true).serialization(true).build());
+    }
+
+    /**
+     * {@link org.omnifaces.filter.CompressedResponseFilter} creates the output stream of the accepted encoding by reflection.
+     */
+    @BuildStep
+    ReflectiveClassBuildItem registerCompressedOutputStreamsForReflection() {
+        return ReflectiveClassBuildItem.builder(GZIPOutputStream.class, DeflaterOutputStream.class).constructors().build();
     }
 
     @BuildStep
