@@ -37,12 +37,12 @@ quarkus ext add io.quarkiverse.omnifaces:quarkus-omnifaces
 
 The versioning of this extension will follow the pattern `[faces.version].[omnifaces.version].[patch]`. For example:
 
-| Version | Explanation |
-| --- | --- |
-| ![3.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=3.&color=cyan) | Quarkus 2 (EE8), OmniFaces 3 |
-| ![4.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=4.&color=cyan) | Quarkus 3 (EE10), OmniFaces 4 |
-| ![5.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=5.&color=cyan) | Quarkus 3 (EE11), OmniFaces 5 |
-| ![6.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=6.&color=cyan) | Quarkus 4 (EE12), OmniFaces 5 |
+| Version | Quarkus | Jakarta EE | Faces | OmniFaces | Java |
+| --- | --- | --- | --- | --- | --- |
+| ![3.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=3.&color=cyan&style=flat-square) | [![Quarkus 2.16](https://img.shields.io/badge/Quarkus-2.16-purple.svg?style=flat-square&logo=quarkus)](https://github.com/quarkusio/quarkus/releases/tag/2.16.4.Final) | ![Java EE 8](https://img.shields.io/badge/Java_EE-8-orange.svg?style=flat-square) | ![JSF 2.3](https://img.shields.io/badge/JSF-2.3-blue.svg?style=flat-square) | ![OmniFaces 3](https://img.shields.io/badge/OmniFaces-3-green.svg?style=flat-square) | ![Java 17](https://img.shields.io/badge/Java-17-red.svg?style=flat-square&logo=openjdk) |
+| ![4.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=4.&color=cyan&style=flat-square) | [![Quarkus 3.15+](https://img.shields.io/badge/Quarkus-3.15+-purple.svg?style=flat-square&logo=quarkus)](https://github.com/quarkusio/quarkus/releases/tag/3.15.5) | ![Jakarta EE 10](https://img.shields.io/badge/Jakarta_EE-10-orange.svg?style=flat-square) | ![Faces 4.1](https://img.shields.io/badge/Faces-4.1-blue.svg?style=flat-square) | ![OmniFaces 4](https://img.shields.io/badge/OmniFaces-4-green.svg?style=flat-square) | ![Java 17](https://img.shields.io/badge/Java-17-red.svg?style=flat-square&logo=openjdk) |
+| ![5.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=5.&color=cyan&style=flat-square) | [![Quarkus 3.40+](https://img.shields.io/badge/Quarkus-3.40+-purple.svg?style=flat-square&logo=quarkus)](https://github.com/quarkusio/quarkus/releases/tag/3.40.0) | ![Jakarta EE 11](https://img.shields.io/badge/Jakarta_EE-11-orange.svg?style=flat-square) | ![Faces 4.1](https://img.shields.io/badge/Faces-4.1-blue.svg?style=flat-square) | ![OmniFaces 5](https://img.shields.io/badge/OmniFaces-5-green.svg?style=flat-square) | ![Java 17](https://img.shields.io/badge/Java-17-red.svg?style=flat-square&logo=openjdk) |
+| ![6.x](https://img.shields.io/maven-central/v/io.quarkiverse.omnifaces/quarkus-omnifaces?versionPrefix=6.&color=cyan&style=flat-square) | [![Quarkus 4.0+](https://img.shields.io/badge/Quarkus-4.0+-purple.svg?style=flat-square&logo=quarkus)](https://github.com/quarkusio/quarkus/releases/tag/4.0.2) | ![Jakarta EE 12](https://img.shields.io/badge/Jakarta_EE-12-orange.svg?style=flat-square) | ![Faces 5.0](https://img.shields.io/badge/Faces-5.0-blue.svg?style=flat-square) | ![OmniFaces 5](https://img.shields.io/badge/OmniFaces-5-green.svg?style=flat-square) | ![Java 21](https://img.shields.io/badge/Java-21-red.svg?style=flat-square&logo=openjdk) |
 
 > [!NOTE]
 > `main` now targets Quarkus 4 and requires JDK 21. If you are still on Quarkus 3, stay on 5.5.8 or newer 5.5.x releases, which are maintained from the `5.x` branch.
